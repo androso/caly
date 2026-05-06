@@ -1,4 +1,4 @@
-import type { CandidateEvent, CoverageResult, Participant } from "./types";
+import type { CalendarEvent, CoverageResult, Participant } from "./types";
 
 export const SNAP_MINUTES = 15;
 const MINUTES_PER_DAY = 24 * 60;
@@ -136,7 +136,7 @@ export function formatTimezoneName(timezone: string): string {
 }
 
 export function getCoverageForParticipants(
-  event: CandidateEvent,
+  event: CalendarEvent,
   participants: Participant[]
 ): CoverageResult[] {
   const start = new Date(event.startUtc);

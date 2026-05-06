@@ -1,6 +1,6 @@
 # Caly
 
-Caly is a local-first calendar prototype for selecting candidate meeting times with friends in other timezones.
+Caly is a local-first calendar prototype for selecting meeting times with friends in other timezones.
 
 ## Scripts
 
@@ -13,5 +13,5 @@ Caly is a local-first calendar prototype for selecting candidate meeting times w
 - Current-week responsive web calendar.
 - Freeform drag selection with 15-minute snapping.
 - Fixed mock friend roster with timezone-aware preferred hours.
-- Candidate events saved to browser `localStorage`.
+- Events saved to browser `localStorage`.
 - No accounts, backend persistence, calendar integrations, voting, or final event confirmation.

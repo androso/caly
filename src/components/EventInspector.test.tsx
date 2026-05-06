@@ -1,10 +1,10 @@
 import { render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
-import type { CandidateEvent, CoverageResult } from "../domain/types";
+import type { CalendarEvent, CoverageResult } from "../domain/types";
 import { EventInspector } from "./EventInspector";
 
-const candidate: CandidateEvent = {
-  id: "candidate-1",
+const calendarEvent: CalendarEvent = {
+  id: "event-1",
   title: "Event title",
   startUtc: "2026-05-06T16:15:00.000Z",
   endUtc: "2026-05-06T18:00:00.000Z",
@@ -47,10 +47,10 @@ describe("EventInspector", () => {
   it("reshapes the map coverage line when covered participants change", () => {
     const { container, rerender } = render(
       <EventInspector
-        candidate={candidate}
+        event={calendarEvent}
         coverage={coverage}
-        onDeleteCandidate={vi.fn()}
-        onUpdateCandidate={vi.fn()}
+        onDeleteEvent={vi.fn()}
+        onUpdateEvent={vi.fn()}
         organizerTimezone="America/El_Salvador"
       />
     );
@@ -68,13 +68,13 @@ describe("EventInspector", () => {
 
     rerender(
       <EventInspector
-        candidate={candidate}
+        event={calendarEvent}
         coverage={[
           { ...coverage[0], covered: false },
           { ...coverage[1], covered: true }
         ]}
-        onDeleteCandidate={vi.fn()}
-        onUpdateCandidate={vi.fn()}
+        onDeleteEvent={vi.fn()}
+        onUpdateEvent={vi.fn()}
         organizerTimezone="America/El_Salvador"
       />
     );

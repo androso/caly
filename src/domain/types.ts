@@ -16,7 +16,7 @@ export type Participant = {
   color: string;
 };
 
-export type CandidateEvent = {
+export type CalendarEvent = {
   id: string;
   title: string;
   startUtc: string;

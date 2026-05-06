@@ -17,6 +17,7 @@
   --radius-xl: 32px;
   --radius-lg: 22px;
   --radius-md: 16px;
+  --calendar-day-height: 1440px;
 }
 
 * {
@@ -24,6 +25,7 @@
 }
 
 html {
+  height: 100%;
   min-height: 100%;
   background:
     radial-gradient(circle at 18% 12%, rgba(255, 31, 100, 0.16), transparent 28rem),
@@ -33,8 +35,14 @@ html {
 
 body {
   min-width: 320px;
+  height: 100%;
   min-height: 100vh;
   margin: 0;
+  overflow: hidden;
+}
+
+#root {
+  height: 100%;
 }
 
 button,
@@ -47,25 +55,30 @@ button {
 }
 
 .app-shell {
-  width: min(1500px, calc(100% - 32px));
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  gap: 12px;
+  width: min(1580px, calc(100% - 24px));
+  height: 100vh;
+  height: 100dvh;
   margin: 0 auto;
-  padding: 32px 0;
+  padding: 12px 0;
 }
 
 .hero {
   display: flex;
-  align-items: flex-end;
+  align-items: center;
   justify-content: space-between;
-  gap: 24px;
-  margin-bottom: 24px;
+  gap: 16px;
+  min-height: 54px;
 }
 
 .hero h1 {
-  max-width: 760px;
-  margin: 8px 0 0;
-  font-size: clamp(2rem, 5vw, 5.4rem);
-  line-height: 0.92;
-  letter-spacing: -0.07em;
+  max-width: 780px;
+  margin: 3px 0 0;
+  font-size: 1.2rem;
+  line-height: 1.15;
+  letter-spacing: 0;
 }
 
 .eyebrow {
@@ -79,7 +92,7 @@ button {
 
 .week-pill {
   min-width: 220px;
-  padding: 16px 18px;
+  padding: 10px 14px;
   border: 1px solid rgba(255, 255, 255, 0.1);
   border-radius: 999px;
   background: rgba(255, 255, 255, 0.045);
@@ -92,20 +105,21 @@ button {
 }
 
 .week-pill span {
-  margin-bottom: 4px;
+  margin-bottom: 2px;
   color: var(--text-muted);
   font-size: 0.78rem;
 }
 
 .week-pill strong {
-  font-size: 1rem;
+  font-size: 0.92rem;
 }
 
 .workspace {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(360px, 430px);
-  gap: 18px;
-  align-items: start;
+  grid-template-columns: minmax(0, 1fr) minmax(340px, 410px);
+  gap: 12px;
+  align-items: stretch;
+  min-height: 0;
 }
 
 .calendar-shell,
@@ -120,37 +134,41 @@ button {
 }
 
 .calendar-shell {
+  position: relative;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  min-height: 0;
   overflow: hidden;
 }
 
 .calendar-days-header {
   display: grid;
-  grid-template-columns: 64px repeat(7, minmax(86px, 1fr));
+  grid-template-columns: 56px repeat(7, minmax(82px, 1fr));
   border-bottom: 1px solid var(--grid-strong);
   background: rgba(17, 17, 17, 0.66);
 }
 
 .gutter-spacer,
 .day-heading {
-  min-height: 70px;
+  min-height: 48px;
 }
 
 .day-heading {
   display: flex;
   flex-direction: column;
   justify-content: center;
-  padding: 0 14px;
+  padding: 0 10px;
   border-left: 1px solid var(--grid);
   color: #d8d5d1;
 }
 
 .day-heading span {
-  font-size: 1rem;
+  font-size: 0.88rem;
   font-weight: 700;
 }
 
 .day-heading strong {
-  margin-top: 4px;
+  margin-top: 2px;
   color: var(--accent-hot);
   font-size: 0.72rem;
   letter-spacing: 0.08em;
@@ -159,16 +177,17 @@ button {
 
 .calendar-body {
   display: grid;
-  grid-template-columns: 64px minmax(0, 1fr);
-  height: min(74vh, 900px);
-  min-height: 680px;
-  overflow: hidden;
+  grid-template-columns: 56px minmax(0, 1fr);
+  min-height: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
 }
 
 .hour-gutter,
 .calendar-day {
   position: relative;
-  height: 100%;
+  min-height: var(--calendar-day-height);
 }
 
 .hour-gutter {
@@ -178,7 +197,7 @@ button {
 
 .hour-gutter span {
   position: absolute;
-  right: 10px;
+  right: 8px;
   transform: translateY(-50%);
   color: var(--text-muted);
   font-size: 0.72rem;
@@ -187,6 +206,7 @@ button {
 .calendar-days {
   display: grid;
   grid-template-columns: repeat(7, minmax(86px, 1fr));
+  min-height: var(--calendar-day-height);
 }
 
 .calendar-day {
@@ -211,9 +231,9 @@ button {
   display: flex;
   flex-direction: column;
   justify-content: center;
-  gap: 4px;
-  min-height: 26px;
-  padding: 8px 10px;
+  gap: 2px;
+  min-height: 20px;
+  padding: 5px 8px;
   overflow: hidden;
   border: 1px solid rgba(255, 255, 255, 0.08);
   border-radius: 10px;
@@ -221,11 +241,12 @@ button {
   color: #fff5f8;
   text-align: left;
   box-shadow: 0 14px 32px rgba(255, 31, 100, 0.16);
+  cursor: grab;
 }
 
 .event-block span {
   overflow: hidden;
-  font-size: 0.83rem;
+  font-size: 0.75rem;
   font-weight: 800;
   line-height: 1.1;
   text-overflow: ellipsis;
@@ -234,7 +255,7 @@ button {
 
 .event-block small {
   color: rgba(255, 255, 255, 0.78);
-  font-size: 0.72rem;
+  font-size: 0.66rem;
   white-space: nowrap;
 }
 
@@ -248,6 +269,33 @@ button {
     0 0 0 2px rgba(255, 31, 100, 0.24);
 }
 
+.event-block-moving {
+  opacity: 0.88;
+  cursor: grabbing;
+}
+
+.event-resize-handle {
+  position: absolute;
+  left: 50%;
+  z-index: 3;
+  width: 28px;
+  height: 8px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.9);
+  box-shadow: 0 0 0 2px rgba(255, 31, 100, 0.38);
+  transform: translateX(-50%);
+  touch-action: none;
+  cursor: ns-resize;
+}
+
+.event-resize-handle-start {
+  top: 3px;
+}
+
+.event-resize-handle-end {
+  bottom: 3px;
+}
+
 .event-block-draft {
   pointer-events: none;
   border-color: rgba(255, 31, 100, 0.86);
@@ -255,11 +303,37 @@ button {
   box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.1);
 }
 
+.calendar-context-menu {
+  position: fixed;
+  z-index: 20;
+  min-width: 132px;
+  padding: 6px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 12px;
+  background: rgba(24, 24, 25, 0.96);
+  box-shadow: 0 18px 48px rgba(0, 0, 0, 0.42);
+}
+
+.calendar-context-menu button {
+  width: 100%;
+  padding: 9px 10px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: #f7f4f0;
+  text-align: left;
+}
+
+.calendar-context-menu button:hover,
+.calendar-context-menu button:focus-visible {
+  background: rgba(255, 31, 100, 0.18);
+  outline: none;
+}
+
 .inspector {
-  position: sticky;
-  top: 24px;
-  min-height: 680px;
-  padding: 26px;
+  min-height: 0;
+  padding: 18px;
+  overflow: hidden;
 }
 
 .inspector-empty {
@@ -284,7 +358,7 @@ button {
 
 .title-field {
   display: grid;
-  gap: 10px;
+  gap: 6px;
 }
 
 .title-field span {
@@ -299,11 +373,11 @@ button {
   border-radius: 0;
   background: transparent;
   color: #f7f4f0;
-  font-size: clamp(1.7rem, 4vw, 2.6rem);
+  font-size: 1.55rem;
   font-weight: 800;
-  letter-spacing: -0.06em;
+  letter-spacing: 0;
   outline: none;
-  padding: 0 0 16px;
+  padding: 0 0 10px;
 }
 
 .title-field input:focus {
@@ -313,10 +387,10 @@ button {
 .time-summary {
   display: flex;
   align-items: center;
-  gap: 16px;
-  margin-top: 26px;
+  gap: 12px;
+  margin-top: 16px;
   color: var(--text-soft);
-  font-size: clamp(1.1rem, 2vw, 1.55rem);
+  font-size: 1.1rem;
 }
 
 .time-summary strong {
@@ -341,14 +415,14 @@ button {
 }
 
 .organizer-zone {
-  margin: 12px 0 22px;
+  margin: 8px 0 14px;
   color: var(--text-muted);
   font-size: 0.86rem;
 }
 
 .map-card {
   position: relative;
-  min-height: 238px;
+  min-height: 190px;
   overflow: hidden;
   border: 1px solid rgba(255, 255, 255, 0.055);
   border-radius: var(--radius-lg);
@@ -360,7 +434,7 @@ button {
 
 .map-stage {
   position: relative;
-  min-height: 238px;
+  min-height: 190px;
 }
 
 .map-stage::before {
@@ -468,12 +542,12 @@ button {
   align-items: flex-end;
   justify-content: space-between;
   gap: 16px;
-  margin-top: 24px;
+  margin-top: 16px;
 }
 
 .coverage-heading h3 {
-  margin: 6px 0 0;
-  font-size: 1.25rem;
+  margin: 3px 0 0;
+  font-size: 1.05rem;
 }
 
 .saved-chip {
@@ -486,16 +560,16 @@ button {
 
 .participant-list {
   display: grid;
-  gap: 10px;
-  margin-top: 16px;
+  gap: 8px;
+  margin-top: 10px;
 }
 
 .participant-row {
   display: grid;
-  grid-template-columns: 42px minmax(0, 1fr) auto;
-  gap: 12px;
+  grid-template-columns: 34px minmax(0, 1fr) auto;
+  gap: 10px;
   align-items: center;
-  padding: 12px;
+  padding: 9px;
   border: 1px solid rgba(255, 255, 255, 0.055);
   border-radius: var(--radius-md);
   background: rgba(255, 255, 255, 0.035);
@@ -509,8 +583,8 @@ button {
 .avatar {
   --avatar-color: #ff1f64;
   display: grid;
-  width: 38px;
-  height: 38px;
+  width: 32px;
+  height: 32px;
   place-items: center;
   border-radius: 999px;
   background: color-mix(in srgb, var(--avatar-color) 68%, #161616);
@@ -544,7 +618,7 @@ button {
 
 .status-pill {
   justify-self: end;
-  padding: 8px 10px;
+  padding: 6px 8px;
   border-radius: 999px;
   font-size: 0.72rem;
   font-weight: 800;
@@ -564,8 +638,8 @@ button {
 
 .delete-button {
   width: 100%;
-  margin-top: 18px;
-  padding: 13px 16px;
+  margin-top: 12px;
+  padding: 10px 14px;
   border: 1px solid rgba(255, 255, 255, 0.1);
   border-radius: 999px;
   background: rgba(255, 255, 255, 0.035);
@@ -578,8 +652,14 @@ button {
 }
 
 @media (max-width: 1020px) {
+  body {
+    overflow: auto;
+  }
+
   .app-shell {
     width: min(100% - 20px, 900px);
+    height: auto;
+    min-height: 100vh;
     padding: 18px 0;
   }
 
@@ -593,6 +673,7 @@ button {
   }
 
   .calendar-shell {
+    height: 680px;
     overflow-x: auto;
   }
 
@@ -604,6 +685,7 @@ button {
   .inspector {
     position: static;
     min-height: auto;
+    overflow: visible;
   }
 }
 

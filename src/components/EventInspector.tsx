@@ -14,24 +14,24 @@ import {
   MAP_HEIGHT,
   MAP_WIDTH
 } from "../domain/timezoneMap";
-import type { CandidateEvent, CoverageResult, MapPosition } from "../domain/types";
+import type { CalendarEvent, CoverageResult, MapPosition } from "../domain/types";
 
 type EventInspectorProps = {
-  candidate: CandidateEvent | null;
+  event: CalendarEvent | null;
   coverage: CoverageResult[];
   organizerTimezone: string;
-  onUpdateCandidate: (candidate: CandidateEvent) => void;
-  onDeleteCandidate: (candidateId: string) => void;
+  onUpdateEvent: (event: CalendarEvent) => void;
+  onDeleteEvent: (eventId: string) => void;
 };
 
 export function EventInspector({
-  candidate,
+  event,
   coverage,
   organizerTimezone,
-  onUpdateCandidate,
-  onDeleteCandidate
+  onUpdateEvent,
+  onDeleteEvent
 }: EventInspectorProps) {
-  if (!candidate) {
+  if (!event) {
     return (
       <aside className="inspector inspector-empty">
         <p className="eyebrow">No event selected</p>
@@ -51,8 +51,8 @@ export function EventInspector({
   }));
   const coverageLinePath = getCoverageLinePath(positionedCoverage);
   const coverageZonePath = getCoverageZonePath(coverageLinePath);
-  const start = new Date(candidate.startUtc);
-  const end = new Date(candidate.endUtc);
+  const start = new Date(event.startUtc);
+  const end = new Date(event.endUtc);
 
   return (
     <aside className="inspector">
@@ -60,15 +60,15 @@ export function EventInspector({
         <span>Event title</span>
         <input
           aria-label="Event title"
-          onChange={(event) =>
-            onUpdateCandidate({
-              ...candidate,
-              title: event.target.value,
+          onChange={(changeEvent) =>
+            onUpdateEvent({
+              ...event,
+              title: changeEvent.target.value,
               updatedAt: new Date().toISOString()
             })
           }
           placeholder="Event title"
-          value={candidate.title}
+          value={event.title}
         />
       </label>
 
@@ -81,7 +81,7 @@ export function EventInspector({
           -&gt;
         </span>
         <strong>{formatLocalClock(end)}</strong>
-        <span>{formatDuration(candidate.startUtc, candidate.endUtc)}</span>
+        <span>{formatDuration(event.startUtc, event.endUtc)}</span>
       </div>
 
       <p className="organizer-zone">
@@ -189,10 +189,10 @@ export function EventInspector({
 
       <button
         className="delete-button"
-        onClick={() => onDeleteCandidate(candidate.id)}
+        onClick={() => onDeleteEvent(event.id)}
         type="button"
       >
-        Delete candidate
+        Delete event
       </button>
     </aside>
   );

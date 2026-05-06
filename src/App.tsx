@@ -10,8 +10,8 @@ import {
   isSameLocalDate,
   startOfWeek
 } from "./domain/time";
-import type { CandidateEvent } from "./domain/types";
-import { useCandidates } from "./hooks/useCandidates";
+import type { CalendarEvent } from "./domain/types";
+import { useEvents } from "./hooks/useEvents";
 
 const FALLBACK_TIMEZONE = "UTC";
 
@@ -19,23 +19,23 @@ export default function App() {
   const weekStart = startOfWeek(new Date());
   const organizerTimezone =
     Intl.DateTimeFormat().resolvedOptions().timeZone || FALLBACK_TIMEZONE;
-  const [candidates, setCandidates] = useCandidates();
-  const visibleCandidates = candidates.filter((candidate) =>
-    isCandidateInCurrentWeek(candidate, weekStart)
+  const [events, setEvents] = useEvents();
+  const visibleEvents = events.filter((event) =>
+    isEventInCurrentWeek(event, weekStart)
   );
-  const [activeCandidateId, setActiveCandidateId] = useActiveCandidateId(visibleCandidates);
-  const activeCandidate =
-    candidates.find((candidate) => candidate.id === activeCandidateId) ?? null;
-  const coverage = activeCandidate
-    ? getCoverageForParticipants(activeCandidate, PARTICIPANTS)
+  const [activeEventId, setActiveEventId] = useActiveEventId(visibleEvents);
+  const activeEvent =
+    events.find((event) => event.id === activeEventId) ?? null;
+  const coverage = activeEvent
+    ? getCoverageForParticipants(activeEvent, PARTICIPANTS)
     : [];
 
-  function createCandidate(dayIndex: number, startMinute: number, endMinute: number) {
+  function createEvent(dayIndex: number, startMinute: number, endMinute: number) {
     const day = addDays(weekStart, dayIndex);
     const start = dateAtMinutes(day, startMinute);
     const end = dateAtMinutes(day, endMinute);
     const now = new Date().toISOString();
-    const candidate: CandidateEvent = {
+    const event: CalendarEvent = {
       id: createId(),
       title: "Event title",
       startUtc: start.toISOString(),
@@ -44,21 +44,21 @@ export default function App() {
       updatedAt: now
     };
 
-    setCandidates((current) => [candidate, ...current]);
-    setActiveCandidateId(candidate.id);
+    setEvents((current) => [event, ...current]);
+    setActiveEventId(event.id);
   }
 
-  function updateCandidate(updatedCandidate: CandidateEvent) {
-    setCandidates((current) =>
-      current.map((candidate) =>
-        candidate.id === updatedCandidate.id ? updatedCandidate : candidate
+  function updateEvent(updatedEvent: CalendarEvent) {
+    setEvents((current) =>
+      current.map((event) =>
+        event.id === updatedEvent.id ? updatedEvent : event
       )
     );
   }
 
-  function deleteCandidate(candidateId: string) {
-    setCandidates((current) => current.filter((candidate) => candidate.id !== candidateId));
-    setActiveCandidateId(null);
+  function deleteEvent(eventId: string) {
+    setEvents((current) => current.filter((event) => event.id !== eventId));
+    setActiveEventId(null);
   }
 
   return (
@@ -76,17 +76,19 @@ export default function App() {
 
       <section className="workspace">
         <CalendarGrid
-          activeCandidateId={activeCandidateId}
-          candidates={visibleCandidates}
-          onCreateCandidate={createCandidate}
-          onSelectCandidate={setActiveCandidateId}
+          activeEventId={activeEventId}
+          events={visibleEvents}
+          onCreateEvent={createEvent}
+          onDeleteEvent={deleteEvent}
+          onSelectEvent={setActiveEventId}
+          onUpdateEvent={updateEvent}
           weekStart={weekStart}
         />
         <EventInspector
-          candidate={activeCandidate}
+          event={activeEvent}
           coverage={coverage}
-          onDeleteCandidate={deleteCandidate}
-          onUpdateCandidate={updateCandidate}
+          onDeleteEvent={deleteEvent}
+          onUpdateEvent={updateEvent}
           organizerTimezone={organizerTimezone}
         />
       </section>
@@ -94,27 +96,27 @@ export default function App() {
   );
 }
 
-function useActiveCandidateId(candidates: CandidateEvent[]): [
+function useActiveEventId(events: CalendarEvent[]): [
   string | null,
   Dispatch<SetStateAction<string | null>>
 ] {
-  const [activeCandidateId, setActiveCandidateId] = useState<string | null>(
-    candidates[0]?.id ?? null
+  const [activeEventId, setActiveEventId] = useState<string | null>(
+    events[0]?.id ?? null
   );
 
   useEffect(() => {
-    if (activeCandidateId && candidates.some((candidate) => candidate.id === activeCandidateId)) {
+    if (activeEventId && events.some((event) => event.id === activeEventId)) {
       return;
     }
 
-    setActiveCandidateId(candidates[0]?.id ?? null);
-  }, [activeCandidateId, candidates]);
+    setActiveEventId(events[0]?.id ?? null);
+  }, [activeEventId, events]);
 
-  return [activeCandidateId, setActiveCandidateId];
+  return [activeEventId, setActiveEventId];
 }
 
-function isCandidateInCurrentWeek(candidate: CandidateEvent, weekStart: Date): boolean {
-  const start = new Date(candidate.startUtc);
+function isEventInCurrentWeek(event: CalendarEvent, weekStart: Date): boolean {
+  const start = new Date(event.startUtc);
   return Array.from({ length: 7 }, (_, index) => addDays(weekStart, index)).some((day) =>
     isSameLocalDate(start, day)
   );
@@ -125,5 +127,5 @@ function createId(): string {
     return crypto.randomUUID();
   }
 
-  return `candidate-${Date.now()}-${Math.random().toString(36).slice(2)}`;
+  return `event-${Date.now()}-${Math.random().toString(36).slice(2)}`;
 }
