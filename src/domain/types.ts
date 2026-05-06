@@ -30,3 +30,36 @@ export type CoverageResult = {
   covered: boolean;
   reason: string;
 };
+
+export type AvailabilityRange = {
+  startMinute: number;
+  endMinute: number;
+};
+
+export type SharedEvent = {
+  id: string;
+  title: string;
+  targetDate: string;
+  durationMinutes: number;
+  plannerTimezone: string;
+  shareToken: string;
+  adminToken?: string;
+  createdAt: string;
+  updatedAt: string;
+};
+
+export type AvailabilityResponse = {
+  id: string;
+  participantName: string;
+  timezone: string;
+  ranges: AvailabilityRange[];
+  createdAt: string;
+  updatedAt: string;
+};
+
+export type BestTimeSuggestion = {
+  startUtc: string;
+  endUtc: string;
+  availableCount: number;
+  participantCount: number;
+};

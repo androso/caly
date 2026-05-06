@@ -35,10 +35,10 @@ export function EventInspector({
     return (
       <aside className="inspector inspector-empty">
         <p className="eyebrow">No event selected</p>
-        <h2>Drag on the calendar to compare friend timezones.</h2>
+        <h2>Drag on the calendar to create an event link.</h2>
         <p>
-          Select any block in the current week. The panel will show who is
-          available for that selected window.
+          Select a block in the current week. The panel will use that day and
+          duration for the shared invite.
         </p>
       </aside>
     );
@@ -156,11 +156,21 @@ export function EventInspector({
             {availableCount}/{coverage.length} available
           </h3>
         </div>
-        <span className="saved-chip">Saved locally</span>
+        <span className="saved-chip">Draft event</span>
       </div>
 
-      <div className="participant-list">
-        {coverage.map((result) => (
+      {coverage.length === 0 ? (
+        <div className="participant-list">
+          <div className="participant-row">
+            <div className="participant-copy">
+              <strong>No responses yet</strong>
+              <small>Generate a link and invite people to submit availability.</small>
+            </div>
+          </div>
+        </div>
+      ) : (
+        <div className="participant-list">
+          {coverage.map((result) => (
           <div
             className={classNames(
               "participant-row",
@@ -184,8 +194,9 @@ export function EventInspector({
               {result.covered ? "Available" : "Unavailable"}
             </span>
           </div>
-        ))}
-      </div>
+          ))}
+        </div>
+      )}
 
       <button
         className="delete-button"
