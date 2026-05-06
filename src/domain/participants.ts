@@ -9,8 +9,7 @@ export const PARTICIPANTS: Participant[] = [
     locationLabel: "Istanbul",
     preferredStart: "09:00",
     preferredEnd: "22:00",
-    color: "#ff6f3f",
-    map: { xPercent: 57, yPercent: 39 }
+    color: "#ff6f3f"
   },
   {
     id: "tim",
@@ -20,8 +19,7 @@ export const PARTICIPANTS: Participant[] = [
     locationLabel: "Berlin",
     preferredStart: "09:00",
     preferredEnd: "18:00",
-    color: "#b9bec8",
-    map: { xPercent: 51, yPercent: 36 }
+    color: "#b9bec8"
   },
   {
     id: "elona",
@@ -31,7 +29,6 @@ export const PARTICIPANTS: Participant[] = [
     locationLabel: "New York",
     preferredStart: "07:00",
     preferredEnd: "20:00",
-    color: "#ff4c7d",
-    map: { xPercent: 25, yPercent: 42 }
+    color: "#ff4c7d"
   }
 ];

@@ -1,9 +1,20 @@
+import type { CSSProperties } from "react";
+import { geoGraticule10, geoPath } from "d3-geo";
+import { feature, mesh } from "topojson-client";
+import type { GeometryCollection, Topology } from "topojson-specification";
+import worldCountries from "world-atlas/countries-110m.json";
 import {
   formatDuration,
   formatLocalClock,
   formatTimezoneName
 } from "../domain/time";
-import type { CandidateEvent, CoverageResult } from "../domain/types";
+import {
+  createWorldProjection,
+  getTimezoneMapPosition,
+  MAP_HEIGHT,
+  MAP_WIDTH
+} from "../domain/timezoneMap";
+import type { CandidateEvent, CoverageResult, MapPosition } from "../domain/types";
 
 type EventInspectorProps = {
   candidate: CandidateEvent | null;
@@ -34,7 +45,11 @@ export function EventInspector({
   }
 
   const availableCount = coverage.filter((result) => result.covered).length;
-  const coverageLinePath = getCoverageLinePath(coverage);
+  const positionedCoverage = coverage.map((result) => ({
+    ...result,
+    mapPosition: getTimezoneMapPosition(result.participant.timezone, WORLD_PROJECTION)
+  }));
+  const coverageLinePath = getCoverageLinePath(positionedCoverage);
   const coverageZonePath = getCoverageZonePath(coverageLinePath);
   const start = new Date(candidate.startUtc);
   const end = new Date(candidate.endUtc);
@@ -78,15 +93,32 @@ export function EventInspector({
           <svg
             className="world-map"
             viewBox="0 0 640 260"
+            preserveAspectRatio="none"
             role="img"
-            aria-label={`Coverage map: ${availableCount} of ${coverage.length} participants available`}
+            aria-label={`Coverage map: ${availableCount} of ${coverage.length} participants available, placed by timezone`}
           >
             <path
+              aria-hidden="true"
+              className="map-grid-line"
+              d={GRATICULE_PATH}
+            />
+            <path
+              aria-hidden="true"
               className="land"
-              d="M75 86c28-35 78-44 126-35 30 6 49 25 62 50 12 22 6 43-15 58-23 17-58 17-92 12-39-6-76-20-91-48-6-12-2-25 10-37Zm224-8c18-34 64-47 105-38 33 8 60 29 66 60 5 29-13 58-45 72-34 15-75 10-105-10-31-21-38-52-21-84Zm187 51c26-27 80-30 114-9 25 15 31 40 13 60-20 22-62 31-98 20-34-10-51-43-29-71ZM386 183c25-12 56-6 73 12 16 16 11 34-12 43-24 9-58 1-72-17-11-14-6-29 11-38Z"
+              d={COUNTRIES_PATH}
+            />
+            <path
+              aria-hidden="true"
+              className="country-borders"
+              d={COUNTRY_BORDERS_PATH}
             />
             <path
               className="coverage-zone"
+              d={coverageZonePath}
+            />
+            <path
+              aria-hidden="true"
+              className="coverage-shadow"
               d={coverageZonePath}
             />
             <path
@@ -95,7 +127,7 @@ export function EventInspector({
             />
           </svg>
 
-          {coverage.map((result) => (
+          {positionedCoverage.map((result) => (
             <span
               aria-label={`${result.participant.name} is ${result.covered ? "available" : "unavailable"}`}
               className={classNames(
@@ -106,10 +138,10 @@ export function EventInspector({
               role="img"
               style={{
                 "--marker-color": result.participant.color,
-                left: `${result.participant.map.xPercent}%`,
-                top: `${result.participant.map.yPercent}%`
-              } as React.CSSProperties}
-              title={`${result.participant.name}, ${result.participant.locationLabel}`}
+                left: formatPercent(result.mapPosition.xPercent),
+                top: formatPercent(result.mapPosition.yPercent)
+              } as CSSProperties}
+              title={`${result.participant.name}, ${result.participant.locationLabel} (${formatTimezoneName(result.participant.timezone)})`}
             >
               {initials(result.participant.name)}
             </span>
@@ -138,7 +170,7 @@ export function EventInspector({
           >
             <span
               className="avatar"
-              style={{ "--avatar-color": result.participant.color } as React.CSSProperties}
+              style={{ "--avatar-color": result.participant.color } as CSSProperties}
             >
               {initials(result.participant.name)}
             </span>
@@ -185,13 +217,29 @@ type Point = {
   y: number;
 };
 
-const MAP_WIDTH = 640;
-const MAP_HEIGHT = 260;
+type PositionedCoverageResult = CoverageResult & {
+  mapPosition: MapPosition;
+};
+
 const CURVE_START_X = -24;
 const CURVE_END_X = 664;
 const SAMPLE_XS = [-24, 40, 104, 168, 232, 296, 360, 424, 488, 552, 616, 664];
+const WORLD_PROJECTION = createWorldProjection();
+const WORLD_PATH = geoPath(WORLD_PROJECTION);
+const WORLD_TOPOLOGY = worldCountries as unknown as Topology<{
+  countries: GeometryCollection;
+}>;
+const COUNTRIES_FEATURE = feature(WORLD_TOPOLOGY, WORLD_TOPOLOGY.objects.countries);
+const COUNTRY_BORDERS = mesh(
+  WORLD_TOPOLOGY,
+  WORLD_TOPOLOGY.objects.countries,
+  (a, b) => a !== b
+);
+const COUNTRIES_PATH = WORLD_PATH(COUNTRIES_FEATURE) ?? "";
+const COUNTRY_BORDERS_PATH = WORLD_PATH(COUNTRY_BORDERS) ?? "";
+const GRATICULE_PATH = WORLD_PATH(geoGraticule10()) ?? "";
 
-function getCoverageLinePath(coverage: CoverageResult[]): string {
+function getCoverageLinePath(coverage: PositionedCoverageResult[]): string {
   return toSmoothPath(
     SAMPLE_XS.map((x) => ({
       x,
@@ -204,14 +252,14 @@ function getCoverageZonePath(linePath: string): string {
   return `${linePath} L ${CURVE_END_X} ${MAP_HEIGHT + 24} L ${CURVE_START_X} ${MAP_HEIGHT + 24} Z`;
 }
 
-function getCoverageLineY(x: number, coverage: CoverageResult[]): number {
+function getCoverageLineY(x: number, coverage: PositionedCoverageResult[]): number {
   const baseY = 136 + Math.sin((x / MAP_WIDTH) * Math.PI * 2 - 0.85) * 26;
   let weightedY = baseY;
   let totalWeight = 1;
 
   coverage.forEach((result) => {
-    const markerX = (result.participant.map.xPercent / 100) * MAP_WIDTH;
-    const markerY = (result.participant.map.yPercent / 100) * MAP_HEIGHT;
+    const markerX = (result.mapPosition.xPercent / 100) * MAP_WIDTH;
+    const markerY = (result.mapPosition.yPercent / 100) * MAP_HEIGHT;
     const targetY = result.covered
       ? Math.max(28, markerY - 42)
       : Math.min(MAP_HEIGHT - 28, markerY + 52);
@@ -253,6 +301,10 @@ function toSmoothPath(points: Point[]): string {
   }
 
   return commands.join(" ");
+}
+
+function formatPercent(value: number): string {
+  return `${Number(value.toFixed(2))}%`;
 }
 
 function formatNumber(value: number): string {

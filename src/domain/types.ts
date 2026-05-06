@@ -14,7 +14,6 @@ export type Participant = {
   preferredStart: ClockTime;
   preferredEnd: ClockTime;
   color: string;
-  map: MapPosition;
 };
 
 export type CandidateEvent = {

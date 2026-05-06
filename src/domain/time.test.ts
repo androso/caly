@@ -18,8 +18,7 @@ const istanbulParticipant: Participant = {
   locationLabel: "Istanbul",
   preferredStart: "09:00",
   preferredEnd: "22:00",
-  color: "#ff6f3f",
-  map: { xPercent: 57, yPercent: 39 }
+  color: "#ff6f3f"
 };
 
 const elonaParticipant: Participant = {
@@ -30,8 +29,7 @@ const elonaParticipant: Participant = {
   locationLabel: "New York",
   preferredStart: "07:00",
   preferredEnd: "20:00",
-  color: "#ff4c7d",
-  map: { xPercent: 25, yPercent: 42 }
+  color: "#ff4c7d"
 };
 
 describe("time helpers", () => {

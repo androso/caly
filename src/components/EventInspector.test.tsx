@@ -22,8 +22,7 @@ const coverage: CoverageResult[] = [
       locationLabel: "New York",
       preferredStart: "07:00",
       preferredEnd: "20:00",
-      color: "#ff4c7d",
-      map: { xPercent: 25, yPercent: 42 }
+      color: "#ff4c7d"
     },
     covered: true,
     reason: "Available in this window"
@@ -37,8 +36,7 @@ const coverage: CoverageResult[] = [
       locationLabel: "Berlin",
       preferredStart: "09:00",
       preferredEnd: "18:00",
-      color: "#b9bec8",
-      map: { xPercent: 51, yPercent: 36 }
+      color: "#b9bec8"
     },
     covered: false,
     reason: "Unavailable in this window"
@@ -58,8 +56,15 @@ describe("EventInspector", () => {
     );
 
     const firstPath = container.querySelector(".coverage-curve")?.getAttribute("d");
+    const shadowPath = container.querySelector(".coverage-shadow")?.getAttribute("d");
+    expect(shadowPath).toContain(firstPath ?? "");
+    expect(shadowPath).toContain("L 664 284 L -24 284 Z");
     expect(screen.getByText("1/2 available")).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Tim is unavailable" })).not.toBeInTheDocument();
+    expect(screen.getByLabelText("Elona is available")).toHaveStyle({
+      left: "29.44%",
+      top: "30.71%"
+    });
 
     rerender(
       <EventInspector
