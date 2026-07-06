@@ -10,6 +10,13 @@ const DATABASE_URL =
 
 const pool = new Pool({ connectionString: DATABASE_URL });
 
+// Idle clients in the pool can emit errors (e.g. the database dropping the
+// connection). Without a listener pg escalates these to an uncaught exception
+// that crashes the process, so surface them explicitly instead.
+pool.on("error", (error) => {
+  console.error("Unexpected error on idle PostgreSQL client", error);
+});
+
 const server = http.createServer(async (request, response) => {
   try {
     await route(request, response);
@@ -26,6 +33,11 @@ const server = http.createServer(async (request, response) => {
 
 server.listen(PORT, () => {
   console.log(`Caly API listening on http://localhost:${PORT}`);
+});
+
+server.on("error", (error) => {
+  console.error("Caly API server error", error);
+  process.exit(1);
 });
 
 async function route(request, response) {
@@ -247,7 +259,11 @@ async function readJson(request) {
     return {};
   }
 
-  return JSON.parse(Buffer.concat(chunks).toString("utf8"));
+  try {
+    return JSON.parse(Buffer.concat(chunks).toString("utf8"));
+  } catch {
+    throw httpError(400, "Request body must be valid JSON");
+  }
 }
 
 function sendJson(response, status, payload) {
@@ -292,6 +308,14 @@ process.on("SIGTERM", shutdown);
 process.on("SIGINT", shutdown);
 
 async function shutdown() {
-  await pool.end();
-  server.close(() => process.exit(0));
+  server.close(async () => {
+    try {
+      await pool.end();
+    } catch (error) {
+      console.error("Error closing PostgreSQL pool", error);
+      process.exit(1);
+    }
+
+    process.exit(0);
+  });
 }

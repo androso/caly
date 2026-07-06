@@ -59,6 +59,15 @@ export function SharedEventCreator({
     }
   }
 
+  async function handleCopy(value: string, successMessage: string) {
+    try {
+      await copyText(value);
+      setStatus(successMessage);
+    } catch (error) {
+      setStatus(error instanceof Error ? error.message : "Could not copy link.");
+    }
+  }
+
   const inviteHref = createdEvent ? absoluteUrl(createdEvent.inviteUrl) : "";
   const adminHref = createdEvent ? absoluteUrl(createdEvent.adminUrl) : "";
 
@@ -105,11 +114,11 @@ export function SharedEventCreator({
       {createdEvent ? (
         <div className="shared-links">
           <a href={createdEvent.inviteUrl}>Invite link</a>
-          <button onClick={() => copyText(inviteHref)} type="button">
+          <button onClick={() => handleCopy(inviteHref, "Invite link copied.")} type="button">
             Copy invite
           </button>
           <a href={createdEvent.adminUrl}>Planner view</a>
-          <button onClick={() => copyText(adminHref)} type="button">
+          <button onClick={() => handleCopy(adminHref, "Planner link copied.")} type="button">
             Copy planner
           </button>
         </div>
@@ -125,7 +134,9 @@ function absoluteUrl(path: string): string {
 }
 
 async function copyText(value: string) {
-  if (navigator.clipboard) {
-    await navigator.clipboard.writeText(value);
+  if (!navigator.clipboard) {
+    throw new Error("Clipboard is not available in this browser.");
   }
+
+  await navigator.clipboard.writeText(value);
 }
