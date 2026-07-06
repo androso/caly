@@ -1,8 +1,6 @@
 import { useEffect, useState } from "react";
 import { createSharedEvent, type CreatedSharedEvent } from "../api/sharedEvents";
-import { localDateKey } from "../domain/time";
-
-const FALLBACK_TIMEZONE = "UTC";
+import { FALLBACK_TIMEZONE, localDateKey } from "../domain/time";
 
 type SharedEventCreatorProps = {
   initialDurationMinutes?: number;

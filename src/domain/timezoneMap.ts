@@ -1,6 +1,7 @@
 import { geoEquirectangular } from "d3-geo";
 import type { GeoProjection } from "d3-geo";
 import type { Polygon } from "geojson";
+import { clamp } from "./time";
 import type { MapPosition } from "./types";
 
 export type GeoCoordinate = {
@@ -121,8 +122,4 @@ function getTimezoneOffsetMinutes(timezone: string): number {
 
 function normalizeLongitude(longitude: number): number {
   return ((((longitude + 180) % 360) + 360) % 360) - 180;
-}
-
-function clamp(value: number, min: number, max: number): number {
-  return Math.min(Math.max(value, min), max);
 }

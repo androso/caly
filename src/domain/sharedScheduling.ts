@@ -1,11 +1,10 @@
+import { getZonedParts, MINUTES_PER_DAY } from "./time";
 import type {
   AvailabilityRange,
   AvailabilityResponse,
   BestTimeSuggestion,
   SharedEvent
 } from "./types";
-
-const MINUTES_PER_DAY = 24 * 60;
 const SCAN_STEP_MINUTES = 15;
 
 type UtcRange = {
@@ -109,23 +108,3 @@ export function formatZonedDateTime(value: string, timezone: string): string {
   }).format(new Date(value));
 }
 
-function getZonedParts(date: Date, timezone: string) {
-  const parts = new Intl.DateTimeFormat("en-US", {
-    timeZone: timezone,
-    year: "numeric",
-    month: "2-digit",
-    day: "2-digit",
-    hour: "2-digit",
-    minute: "2-digit",
-    hourCycle: "h23"
-  }).formatToParts(date);
-  const partMap = Object.fromEntries(parts.map((part) => [part.type, part.value]));
-
-  return {
-    year: Number(partMap.year),
-    month: Number(partMap.month),
-    day: Number(partMap.day),
-    hour: Number(partMap.hour),
-    minute: Number(partMap.minute)
-  };
-}
