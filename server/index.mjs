@@ -5,6 +5,9 @@ import pg from "pg";
 
 const { Pool } = pg;
 const PORT = Number(process.env.API_PORT ?? 5174);
+const MAX_BODY_BYTES = 64 * 1024;
+const MAX_TEXT_LENGTH = 200;
+const MAX_RANGES = 200;
 const DATABASE_URL =
   process.env.DATABASE_URL ?? "postgres://caly:caly@localhost:5432/caly";
 
@@ -144,7 +147,13 @@ async function getAdminEvent(adminToken) {
 async function saveAvailabilityResponse(eventId, body) {
   const participantName = cleanText(body.participantName, "");
   const timezone = cleanText(body.timezone, "UTC");
-  const ranges = Array.isArray(body.ranges) ? body.ranges.map(cleanRange).filter(Boolean) : [];
+  const rawRanges = Array.isArray(body.ranges) ? body.ranges : [];
+
+  if (rawRanges.length > MAX_RANGES) {
+    throw httpError(400, `A maximum of ${MAX_RANGES} availability ranges is allowed`);
+  }
+
+  const ranges = rawRanges.map(cleanRange).filter(Boolean);
 
   if (!participantName) {
     throw httpError(400, "Participant name is required");
@@ -239,7 +248,12 @@ function toDateKey(value) {
 
 async function readJson(request) {
   const chunks = [];
+  let size = 0;
   for await (const chunk of request) {
+    size += chunk.length;
+    if (size > MAX_BODY_BYTES) {
+      throw httpError(413, "Request body too large");
+    }
     chunks.push(chunk);
   }
 
@@ -247,7 +261,11 @@ async function readJson(request) {
     return {};
   }
 
-  return JSON.parse(Buffer.concat(chunks).toString("utf8"));
+  try {
+    return JSON.parse(Buffer.concat(chunks).toString("utf8"));
+  } catch {
+    throw httpError(400, "Invalid JSON body");
+  }
 }
 
 function sendJson(response, status, payload) {
@@ -258,7 +276,11 @@ function sendJson(response, status, payload) {
 }
 
 function cleanText(value, fallback) {
-  return typeof value === "string" && value.trim() ? value.trim() : fallback;
+  if (typeof value !== "string" || !value.trim()) {
+    return fallback;
+  }
+
+  return value.trim().slice(0, MAX_TEXT_LENGTH);
 }
 
 function cleanDate(value) {
