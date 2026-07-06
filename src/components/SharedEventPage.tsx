@@ -8,7 +8,13 @@ import {
   findBestTimeSuggestion,
   formatZonedDateTime
 } from "../domain/sharedScheduling";
-import { formatClockFromMinutes, formatTimezoneName } from "../domain/time";
+import {
+  detectTimezone,
+  formatClockFromMinutes,
+  formatRangeList,
+  formatTimezoneName,
+  MINUTES_PER_DAY
+} from "../domain/time";
 import type {
   AvailabilityRange,
   AvailabilityResponse,
@@ -16,9 +22,7 @@ import type {
   SharedEvent
 } from "../domain/types";
 
-const FALLBACK_TIMEZONE = "UTC";
 const SLOT_MINUTES = 15;
-const MINUTES_PER_DAY = 24 * 60;
 const AVAILABILITY_SLOTS = Array.from(
   { length: MINUTES_PER_DAY / SLOT_MINUTES },
   (_, index) => index * SLOT_MINUTES
@@ -242,18 +246,7 @@ function AvailabilityCalendar({
           <span>Availability for</span>
           <strong>{formatEventDate(event.targetDate)}</strong>
         </div>
-        <small>
-          {selectedRanges.length > 0
-            ? selectedRanges
-                .map(
-                  (range) =>
-                    `${formatClockFromMinutes(range.startMinute)}-${formatClockFromMinutes(
-                      range.endMinute
-                    )}`
-                )
-                .join(", ")
-            : "No availability selected"}
-        </small>
+        <small>{formatRangeList(selectedRanges)}</small>
       </div>
 
       <div className="availability-calendar-body">
@@ -329,25 +322,12 @@ function PlannerResponses({
           <div className="response-row" key={response.id}>
             <strong>{response.participantName}</strong>
             <span>{formatTimezoneName(response.timezone)}</span>
-            <small>
-              {response.ranges
-                .map(
-                  (range) =>
-                    `${formatClockFromMinutes(range.startMinute)}-${formatClockFromMinutes(
-                      range.endMinute
-                    )}`
-                )
-                .join(", ")}
-            </small>
+            <small>{formatRangeList(response.ranges)}</small>
           </div>
         ))}
       </div>
     </div>
   );
-}
-
-function detectTimezone(): string {
-  return Intl.DateTimeFormat().resolvedOptions().timeZone || FALLBACK_TIMEZONE;
 }
 
 function selectedSlotsToRanges(selectedSlots: Set<number>): AvailabilityRange[] {

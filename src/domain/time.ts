@@ -1,9 +1,10 @@
-import type { CalendarEvent, CoverageResult, Participant } from "./types";
+import type { AvailabilityRange, CalendarEvent, CoverageResult, Participant } from "./types";
 
 export const SNAP_MINUTES = 15;
-const MINUTES_PER_DAY = 24 * 60;
+export const MINUTES_PER_DAY = 24 * 60;
+export const FALLBACK_TIMEZONE = "UTC";
 
-type ZonedParts = {
+export type ZonedParts = {
   year: number;
   month: number;
   day: number;
@@ -199,7 +200,24 @@ export function getTimezoneOffsetLabel(date: Date, timezone: string): string {
   return value?.replace("GMT+0", "GMT").replace("GMT-0", "GMT") ?? "GMT";
 }
 
-function getZonedParts(date: Date, timezone: string): ZonedParts {
+export function detectTimezone(): string {
+  return Intl.DateTimeFormat().resolvedOptions().timeZone || FALLBACK_TIMEZONE;
+}
+
+export function formatRangeList(ranges: AvailabilityRange[]): string {
+  if (ranges.length === 0) {
+    return "No availability selected";
+  }
+
+  return ranges
+    .map(
+      (range) =>
+        `${formatClockFromMinutes(range.startMinute)}-${formatClockFromMinutes(range.endMinute)}`
+    )
+    .join(", ");
+}
+
+export function getZonedParts(date: Date, timezone: string): ZonedParts {
   const parts = new Intl.DateTimeFormat("en-US", {
     timeZone: timezone,
     weekday: "short",
@@ -238,6 +256,6 @@ function parseClockTime(value: string): number {
   return hours * 60 + minutes;
 }
 
-function clamp(value: number, min: number, max: number): number {
+export function clamp(value: number, min: number, max: number): number {
   return Math.min(Math.max(value, min), max);
 }

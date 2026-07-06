@@ -4,6 +4,7 @@ import { feature, mesh } from "topojson-client";
 import type { GeometryCollection, Topology } from "topojson-specification";
 import worldCountries from "world-atlas/countries-110m.json";
 import {
+  clamp,
   formatDuration,
   formatLocalClock,
   formatTimezoneName
@@ -322,6 +323,3 @@ function formatNumber(value: number): string {
   return Number(value.toFixed(1)).toString();
 }
 
-function clamp(value: number, min: number, max: number): number {
-  return Math.min(Math.max(value, min), max);
-}

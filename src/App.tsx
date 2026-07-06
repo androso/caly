@@ -6,6 +6,7 @@ import { SharedEventPage } from "./components/SharedEventPage";
 import {
   addDays,
   dateAtMinutes,
+  detectTimezone,
   formatTimezoneName,
   formatWeekRange,
   isSameLocalDate,
@@ -15,16 +16,13 @@ import {
 } from "./domain/time";
 import type { CalendarEvent } from "./domain/types";
 
-const FALLBACK_TIMEZONE = "UTC";
-
 export default function App() {
   const sharedRoute = getSharedRoute(window.location.pathname);
   if (sharedRoute) {
     return <SharedEventPage mode={sharedRoute.mode} token={sharedRoute.token} />;
   }
 
-  const organizerTimezone =
-    Intl.DateTimeFormat().resolvedOptions().timeZone || FALLBACK_TIMEZONE;
+  const organizerTimezone = detectTimezone();
   const weekStart = startOfWeek(new Date());
   const [selectedEvent, setSelectedEvent] = useState<CalendarEvent | null>(null);
 

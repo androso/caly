@@ -1,11 +1,13 @@
 import { useEffect, useRef, useState } from "react";
 import {
   addDays,
+  clamp,
   dateAtMinutes,
   formatClockFromMinutes,
   formatDayHeader,
   formatLocalClock,
   isSameLocalDate,
+  MINUTES_PER_DAY,
   minutesSinceLocalMidnight,
   normalizeMinuteRange,
   snapMinutes
@@ -60,7 +62,6 @@ type CalendarGridProps = {
 
 const DAY_COUNT = 7;
 const HOUR_MARKS = Array.from({ length: 13 }, (_, index) => index * 2);
-const MINUTES_PER_DAY = 24 * 60;
 const MIN_EVENT_MINUTES = 15;
 
 export function CalendarGrid({
@@ -525,7 +526,7 @@ function getCalendarDayElementAtPoint(x: number, y: number): HTMLDivElement | nu
 }
 
 function clampMinute(value: number, min: number, max: number): number {
-  return snapMinutes(Math.min(Math.max(value, min), max));
+  return snapMinutes(clamp(value, min, max));
 }
 
 function getRenderedRange(event: CalendarEvent, day: Date): RenderedRange | null {
