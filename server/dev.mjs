@@ -14,6 +14,11 @@ const children = commands.map(([name, command, args]) => {
 
   child.stdout.on("data", (data) => process.stdout.write(`[${name}] ${data}`));
   child.stderr.on("data", (data) => process.stderr.write(`[${name}] ${data}`));
+  child.on("error", (error) => {
+    process.stderr.write(`[${name}] failed to start: ${error.message}\n`);
+    process.exitCode = 1;
+    shutdown();
+  });
   child.on("exit", (code) => {
     if (code && code !== 0) {
       process.exitCode = code;
